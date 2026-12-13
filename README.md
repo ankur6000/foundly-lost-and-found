@@ -49,6 +49,89 @@ The implementation in `lib/matching.ts` computes:
 - Scores of **60% or higher** are marked as likely matches and can notify the relevant members. Lower retained scores are suggestions routed for administrator review.
 - A match notification is not claim approval. Ownership remains subject to the application's claim-verification and item-holder approval flow.
 
+## 🤖 AI, ML, and photo processing
+
+Foundly combines hosted generative models, pretrained computer-vision models, and conventional application logic. It does **not** train a custom matching model in this repository. Each model has a narrow role, and server-side checks decide which data can be saved or which actions can proceed.
+
+| Capability | Model or method | Input and output |
+| --- | --- | --- |
+| Item-photo analysis | Groq vision model (`GROQ_VISION_MODEL`, default `qwen/qwen3.8-27b`) | An item photo is analyzed for visible category, brand, color, condition, distinguishing marks, public description, OCR text, and possible sensitive-text regions. |
+| Member assistant (Zerg) | Groq text model (`GROQ_MODEL`, default `openai/gpt-oss-20b`) | Recent conversation context and the member's message are used to produce a structured intent and response. The server validates proposed actions and data. |
+| Requested image creation | Gemini image model | Only an explicit image-generation request is sent as a text prompt. The returned PNG data is validated before it is returned to the app. |
+| Name reading from supported identity PDFs | Groq vision; optional OpenAI vision fallback (`OPENAI_VISION_MODEL`, default `gpt-4o`) | The OCR flow extracts the document holder's name for review, not a full identity profile. |
+| Claim face and liveness checks | Pretrained Human face models, loaded for server-side WASM inference | A short live camera challenge is compared with the member's saved profile photo. This is a verification gate, not a face search across community reports. |
+| Lost/found candidate ranking | Deterministic token overlap, structured-field weights, and geographic distance | No generative model or image embedding decides whether two item reports match. See [How matching works](#-how-matching-works). |
+
+### 📷 Item-photo analysis and publication flow
+
+This path applies to photos attached to lost/found reports. It requires `GROQ_API_KEY`; the browser does not publish an unreviewed model response directly.
+
+```mermaid
+flowchart TD
+    A["Member chooses an item photo"] --> B["API checks sign-in, format, file size, and image dimensions"]
+    B --> C["Sharp rotates, resizes, and normalizes the image"]
+    C --> D["Groq vision model returns structured JSON"]
+    D --> E["Validate response fields and normalize sensitive-region coordinates"]
+    E --> F{"Sensitive text detected?"}
+    F -->|"No"| G["Create normalized public image derivative"]
+    F -->|"Yes; regions can be masked safely"| H["Blur identified regions with Sharp"]
+    F -->|"Yes; regions are missing or unsafe"| I["Reject scan and ask member to retake or cover the text"]
+    G --> J["Encrypt temporary scan data and issue one-time token"]
+    H --> J
+    J --> K["Member reviews tags and completes report details"]
+    K --> L["Server consumes token once and saves report"]
+    L --> M["Queue opposite-type candidate matching"]
+```
+
+The uploaded image must be JPG, PNG, or WebP and no larger than 8 MB; oversized pixel dimensions are also rejected. The vision response is constrained to a schema before use. Sensitive text areas are returned as normalized image-relative boxes, bounded by the server, and blurred in a derivative image. If the model flags sensitive content but cannot identify safe mask regions—or the estimated masked coverage is too broad—the scan is rejected instead of treating the photo as safe. Public fields are sanitized separately from private OCR. The temporary, encrypted scan record expires after 30 minutes and its hashed token is consumed when the item report is created.
+
+Only structured vision tags (category, brand, color, and distinguishing marks) can contribute to the report match score. The private OCR text itself is not used by the report-pair scoring function. Model descriptions and tags can still be inaccurate, so members should review and correct report details before publication.
+
+### 💬 Zerg and text-model action flow
+
+```mermaid
+flowchart TD
+    A["Signed-in member sends a message"] --> B["Redact phone numbers and load recent conversation context"]
+    B --> C{"Groq text model configured and available?"}
+    C -->|"Yes"| D["Groq returns a structured intent and reply"]
+    C -->|"No or request fails"| E["Use offline assistant reply"]
+    D --> F["Server validates intent-specific fields and authorization"]
+    E --> G["Return conversational response"]
+    F --> H{"Requested action"}
+    H -->|"Search"| I["Search recent public reports only"]
+    H -->|"Report or complaint"| J["Save a draft for member review"]
+    J --> K["Require explicit confirmation; report also needs a scanned photo"]
+    K --> L["Persist through the appropriate server route"]
+    H -->|"Profile update"| M["Validate allowed fields; confirm changes where required"]
+    H -->|"Chat or help"| G
+```
+
+Zerg uses the text model for language understanding, response generation, and structured drafts; it does not directly write arbitrary model output into the database. The application validates report, complaint, and profile fields, scopes searches to public reports, and applies confirmation rules before draft actions are committed. A report still requires the separate item-photo scan and one-time analysis token. If Groq is not configured or a request fails, Zerg can return an offline assistant response, but model-backed understanding and actions are unavailable. For generated images, the server sends the explicit prompt to Gemini with provider storage disabled, validates the PNG response, and returns it to the conversation; this is separate from item-photo analysis.
+
+### 🧭 Candidate scoring and claim review
+
+```mermaid
+flowchart TD
+    A["A lost or found report is saved"] --> B["Select recent public reports of the opposite type"]
+    B --> C["Extract title, description, category, brand, color, and distinguishing marks"]
+    C --> D["Compute descriptive Jaccard overlap and weighted attribute score"]
+    B --> E["If coordinates exist, calculate geographic distance"]
+    D --> F["Combine descriptive, attribute, and location scores"]
+    E --> F
+    F --> G{"Within configured radius and score at least 30%?"}
+    G -->|"No"| H["Do not retain as a candidate"]
+    G -->|"Yes"| I["Keep the highest-scoring candidates for review"]
+    I --> J{"Score at least 60%?"}
+    J -->|"Yes"| K["Mark as likely match and notify members"]
+    J -->|"No"| L["Keep as a suggestion for administrator review"]
+    K --> M["Claimant submits a claim and completes live verification"]
+    L --> M
+    M --> N["Found-item reporter reviews and approves or rejects claim"]
+    N --> O["If approved, create agreement and handoff or courier record"]
+```
+
+The match score ranks report pairs; it does not classify an image, learn from user feedback, or prove that a claimant owns an item. Candidate scoring and claim review are intentionally separate. The face flow uses five captured frames for the prompted center/turn/blink challenge, compares detected face embeddings with the claimant's saved profile photo, and checks server-side liveness signals. The claim approval route requires a successful face match and liveness record before the finder can approve. Final approval remains with the member who reported the found item, and a return requires a separate handoff step.
+
 ## 🔁 From report to return
 
 Foundly is designed as a sequence of member decisions rather than an automatic ownership adjudicator:
