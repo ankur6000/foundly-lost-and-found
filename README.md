@@ -15,6 +15,17 @@ Foundly is a full-stack web application built with Next.js, React, TypeScript, P
 - **Member accounts and administration** with notifications, support conversations, audit records, and account-risk controls.
 - **Optional integrations** for email delivery, Google sign-in, geocoding, AI assistance, and carrier booking.
 
+## 📚 Detailed documentation
+
+The [documentation index](docs/README.md) links to the in-depth guides:
+
+- [Architecture and data flow](docs/architecture.md)
+- [AI, photos, and matching](docs/ai-and-matching.md)
+- [Member workflows](docs/member-workflows.md)
+- [Security and privacy](docs/security-and-privacy.md)
+- [Deployment and operations](docs/deployment-and-operations.md)
+- [Troubleshooting and contributing](docs/troubleshooting-and-contributing.md)
+
 ## 🧮 How matching works
 
 Foundly compares a new public report with recent public reports of the opposite type (lost ↔ found). It first scores item details and descriptive terms, then applies a small proximity contribution. The result is a ranked candidate score—not a machine-learning probability.
