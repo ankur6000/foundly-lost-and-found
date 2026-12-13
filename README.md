@@ -49,6 +49,55 @@ The implementation in `lib/matching.ts` computes:
 - Scores of **60% or higher** are marked as likely matches and can notify the relevant members. Lower retained scores are suggestions routed for administrator review.
 - A match notification is not claim approval. Ownership remains subject to the application's claim-verification and item-holder approval flow.
 
+## 🔁 From report to return
+
+Foundly is designed as a sequence of member decisions rather than an automatic ownership adjudicator:
+
+1. **Create an account and report an item.** A member submits a lost or found report with a title, description, category, optional brand and color, distinguishing marks, event date, and location. The public listing is separate from private claim hints and serial-number information.
+2. **Analyze the item photo.** Photo analysis uses the configured Groq vision service. The service returns structured tags and OCR text; sensitive text areas are masked before the derivative image is used as the public report photo. A short-lived, single-use analysis token is required when the report is published.
+3. **Review likely matches.** Foundly compares eligible public reports of the opposite type, stores candidate scores, and can notify members when a strong match appears. Members should compare the report details and use private identifying information during a claim rather than publishing it in the listing.
+4. **Submit and review a claim.** The claimant completes the application's live face-verification flow and submits a claim. The member who filed the found-item report reviews the claim and decides whether the evidence is sufficient. Automated matching never approves a claim.
+5. **Arrange the handoff.** When a claim is approved, Foundly creates a handoff agreement and collection record for the participants. The return may be in person or through a configured courier path; both parties can review and sign the agreement from their accounts.
+
+The flow intentionally keeps these stages distinct: finding a plausible report, verifying a claimant, approving ownership, and completing a return are different events with different participants and checks.
+
+## 🏗️ Application structure and data flow
+
+The `app/` directory contains the Next.js pages and API routes, while reusable interface pieces live in `components/` and server-side domain helpers live in `lib/`. API routes authenticate requests, validate submitted data, and use Prisma to read or write the MongoDB records. MongoDB is the application data store; the app does not depend on seeded demo users or browser storage as its source of truth.
+
+For a photo report, the image route validates the upload, accepts JPG, PNG, or WebP up to 8 MB, normalizes it for analysis, and requests structured output from the configured vision model. The analysis route limits image dimensions, validates the model response, sanitizes public text, and masks identified sensitive regions. The analysis result and masked image are temporarily encrypted in the database; the publishing route consumes the one-time token and saves the report. The temporary token expires after 30 minutes.
+
+Private values such as OCR text, serial numbers, profile media, and claim material are encrypted before persistence with AES-256-GCM using `AI_ENCRYPTION_KEY`. That key is required to decrypt existing protected data, so keep a secure backup and plan key rotation carefully; changing or losing it without a migration can make encrypted records unreadable. Public routes should expose only information intended for the public listing.
+
+## 🌐 Production deployment checklist
+
+Before deploying Foundly for a real community:
+
+- Provision MongoDB Atlas or another replica-set deployment, create a least-privilege database user, and restrict network access to the application hosts. Configure backups and test recovery procedures.
+- Set production secrets through the hosting provider's secret manager. Use a unique `AI_ENCRYPTION_KEY`, `CRON_SECRET`, and provider credentials; never ship `.env.local` or server keys to the browser.
+- Set `NEXT_PUBLIC_APP_URL` to the canonical HTTPS origin. Set `FACE_MODEL_BASE_URL` to the deployed HTTPS origin as well so the server-side face verifier can load its same-origin models.
+- If Google sign-in is enabled, register the production origin and the exact callback URI `/api/auth/google/callback` in the Google OAuth client.
+- For community email, verify a sender domain with the selected provider and configure its SPF, DKIM, and DMARC records. Test account verification and notification delivery with controlled addresses before enabling broad use.
+- If enabling recurring maintenance or newsletter jobs, configure the hosting scheduler to call the documented cron routes with `Authorization: Bearer <CRON_SECRET>`. These jobs do not run automatically without a scheduler.
+- If enabling courier booking, configure a trusted carrier endpoint and token, review its data-sharing terms, and verify that successful booking responses include the carrier airway-bill number and tracking URL. A queued Foundly handoff is not a carrier-confirmed shipment.
+- Run `npm run build` with production-like configuration before release, and check application logs and provider dashboards after deployment.
+
+Deployment configuration depends on external providers and hosting capabilities. Keep database, email, OAuth, geocoding, AI, and carrier credentials scoped to the minimum permissions required.
+
+## 🧰 Troubleshooting
+
+| Symptom | Things to check |
+| --- | --- |
+| The app cannot sign in or load dashboards | Confirm `MONGODB_URI`, database network access, and that MongoDB is reachable. The database must support transactions; use a replica set for local MongoDB. |
+| Prisma Client is missing or out of date | Confirm `.env.local` exists, then run `npm run db:generate`. After schema changes, run `npm run db:push` against the intended database. |
+| Photo analysis is unavailable | Check that `GROQ_API_KEY` is configured on the server and that the selected model is available to the account. Use a supported image format under the 8 MB upload limit and retry after provider rate limits clear. |
+| Sensitive text cannot be masked | Retake the photo with the sensitive area clearly visible, or cover that text before uploading. The service may reject a scan if sensitive text is detected but cannot be safely isolated. |
+| Face verification does not initialize in production | Check `FACE_MODEL_BASE_URL`, make sure it uses the public HTTPS origin, and confirm the face-model files are served from that origin. |
+| Email or scheduled notifications are missing | Check the selected email provider's credentials, sender verification, delivery logs, and spam filtering. Confirm a scheduler is configured for recurring jobs. |
+| Courier requests remain queued | Confirm there is an active courier integration and that `COURIER_API_URL` and `COURIER_API_TOKEN` are configured. Without a successful carrier response, Foundly keeps the dispatch queued. |
+
+Provider outages, network availability, model behavior, and configuration can affect optional services. A service being enabled does not guarantee every request will succeed; surface the app's returned error and check the relevant provider status before retrying.
+
 ## 🛠️ Tech stack
 
 | Area | Technology |
