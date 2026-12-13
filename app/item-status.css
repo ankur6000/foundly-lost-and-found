@@ -1,0 +1,5 @@
+.status-tag.claimed{border-color:#cfe7d5;color:#34744a;background:#f5fcf6}
+.status-tag.claim-pending{border-color:#f0dfb5;color:#8a6918;background:#fffaf0}
+.zerg-claim-status{width:max-content;padding:3px 7px;border:1px solid #e8e4ef;border-radius:999px;color:#737080;background:#f7f6f9;font-size:9px;font-weight:800;letter-spacing:.03em}
+.zerg-claim-status.is-claimed{border-color:#cfe7d5;color:#34744a;background:#f2faf3}
+.zerg-claim-status.is-pending{border-color:#f0dfb5;color:#8a6918;background:#fff9ed}

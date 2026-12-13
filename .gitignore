@@ -1,0 +1,16 @@
+node_modules/
+.next/
+.foundly-build/
+.foundly-dev-local/
+.foundly-dev-run/
+.foundly-live/
+.foundly-validation/
+.npm-cache/
+.mongo-data/
+out/
+dist/
+.env*
+!.env.example
+*.tsbuildinfo
+next-env.d.ts
+*.log
