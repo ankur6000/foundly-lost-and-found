@@ -6,6 +6,8 @@ Foundly is a full-stack web application built with Next.js, React, TypeScript, P
 
 > Matching scores are suggestions to help people find one another. A score does **not** establish ownership: claims still require verification and the item holder's approval.
 
+![Foundly overview: report an item, discover potential matches, verify a claim, and coordinate a return.](docs/images/foundly-overview.svg)
+
 ## ✨ Features
 
 - **Lost and found reports** with item descriptions, categories, locations, and photos.
@@ -75,6 +77,8 @@ Foundly combines hosted generative models, pretrained computer-vision models, an
 
 ### 📷 Item-photo analysis and publication flow
 
+![Photo workflow: a member submits a photo, AI-assisted analysis identifies details, sensitive regions are masked, and the member reviews the result before publication.](docs/images/photo-analysis-flow.svg)
+
 This path applies to photos attached to lost/found reports. It requires `GROQ_API_KEY`; the browser does not publish an unreviewed model response directly.
 
 ```mermaid
@@ -120,6 +124,8 @@ flowchart TD
 Zerg uses the text model for language understanding, response generation, and structured drafts; it does not directly write arbitrary model output into the database. The application validates report, complaint, and profile fields, scopes searches to public reports, and applies confirmation rules before draft actions are committed. A report still requires the separate item-photo scan and one-time analysis token. If Groq is not configured or a request fails, Zerg can return an offline assistant response, but model-backed understanding and actions are unavailable. For generated images, the server sends the explicit prompt to Gemini with provider storage disabled, validates the PNG response, and returns it to the conversation; this is separate from item-photo analysis.
 
 ### 🧭 Candidate scoring and claim review
+
+![Matching and return workflow: public lost and found reports are ranked using structured details, while claim verification and item-holder approval remain separate steps.](docs/images/matching-claim-return.svg)
 
 ```mermaid
 flowchart TD

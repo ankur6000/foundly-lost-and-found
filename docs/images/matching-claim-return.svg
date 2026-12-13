@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="340" viewBox="0 0 1200 340" role="img" aria-labelledby="title description">
+  <title id="title">Foundly matching, claim, and return flow</title>
+  <desc id="description">Opposite-type public reports are ranked by structured details and approximate location. A claimant then completes verification, the item holder reviews the claim, and the participants coordinate the return.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f5f8ff"/>
+      <stop offset="1" stop-color="#f3fbf8"/>
+    </linearGradient>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M1 1 9 5 1 9" fill="none" stroke="#91a4ba" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="340" rx="26" fill="url(#background)"/>
+  <text x="42" y="54" fill="#13243a" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="25" font-weight="750">Finding a lead is not the same as proving a claim</text>
+  <text x="42" y="81" fill="#52657d" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="14">Deterministic report ranking helps people discover candidates. Verification, approval, and return follow separate steps.</text>
+
+  <g font-family="Inter, ui-sans-serif, system-ui, sans-serif">
+    <path d="M240 190h24M463 190h24M686 190h24M909 190h24" fill="none" stroke="#91a4ba" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <g>
+      <rect x="42" y="117" width="198" height="150" rx="17" fill="#fff" stroke="#dbe5f0"/>
+      <circle cx="76" cy="151" r="18" fill="#e8f0ff"/>
+      <path d="M69 143h12v17H69zM72 148h6M72 152h6" fill="none" stroke="#3569b8" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+      <text x="104" y="155" fill="#788ba2" font-size="11" font-weight="700" letter-spacing="1">01 · PUBLIC REPORTS</text>
+      <text x="62" y="199" fill="#17283c" font-size="15" font-weight="700">Lost ↔ found</text>
+      <text x="62" y="222" fill="#52657d" font-size="13">Only opposite-type reports</text>
+      <text x="62" y="241" fill="#52657d" font-size="13">are considered as candidates.</text>
+    </g>
+
+    <g>
+      <rect x="265" y="117" width="198" height="150" rx="17" fill="#fff" stroke="#dbe5f0"/>
+      <circle cx="299" cy="151" r="18" fill="#e7f7f2"/>
+      <circle cx="296" cy="148" r="7" fill="none" stroke="#23826a" stroke-width="1.7"/>
+      <path d="m301 153 6 6M292 148h8" fill="none" stroke="#23826a" stroke-width="1.7" stroke-linecap="round"/>
+      <text x="327" y="155" fill="#788ba2" font-size="11" font-weight="700" letter-spacing="1">02 · RANK</text>
+      <text x="285" y="199" fill="#17283c" font-size="15" font-weight="700">Structured details</text>
+      <text x="285" y="222" fill="#52657d" font-size="13">Attributes, description,</text>
+      <text x="285" y="241" fill="#52657d" font-size="13">and approximate location.</text>
+    </g>
+
+    <g>
+      <rect x="488" y="117" width="198" height="150" rx="17" fill="#fff" stroke="#dbe5f0"/>
+      <circle cx="522" cy="151" r="18" fill="#fff3df"/>
+      <path d="M522 139v11l8 5M522 133a18 18 0 1 1-.1 0" fill="none" stroke="#a76b13" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="550" y="155" fill="#788ba2" font-size="11" font-weight="700" letter-spacing="1">03 · CLAIM</text>
+      <text x="508" y="199" fill="#17283c" font-size="15" font-weight="700">Claimant verifies</text>
+      <text x="508" y="222" fill="#52657d" font-size="13">A claim is submitted with</text>
+      <text x="508" y="241" fill="#52657d" font-size="13">the required live checks.</text>
+    </g>
+
+    <g>
+      <rect x="711" y="117" width="198" height="150" rx="17" fill="#fff" stroke="#dbe5f0"/>
+      <circle cx="745" cy="151" r="18" fill="#f1eaff"/>
+      <path d="M745 139 755 143v7c0 7-4.5 11-10 14-5.5-3-10-7-10-14v-7z" fill="none" stroke="#7050a5" stroke-width="1.7" stroke-linejoin="round"/>
+      <path d="m740 151 4 4 7-8" fill="none" stroke="#7050a5" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="773" y="155" fill="#788ba2" font-size="11" font-weight="700" letter-spacing="1">04 · APPROVE</text>
+      <text x="731" y="199" fill="#17283c" font-size="15" font-weight="700">Item holder decides</text>
+      <text x="731" y="222" fill="#52657d" font-size="13">The person who reported</text>
+      <text x="731" y="241" fill="#52657d" font-size="13">the find reviews the claim.</text>
+    </g>
+
+    <g>
+      <rect x="934" y="117" width="224" height="150" rx="17" fill="#fff" stroke="#dbe5f0"/>
+      <circle cx="968" cy="151" r="18" fill="#e7f7f2"/>
+      <path d="m958 149 10-6 10 6v12l-10 6-10-6zM958 149l10 6 10-6M968 155v12" fill="none" stroke="#23826a" stroke-width="1.6" stroke-linejoin="round"/>
+      <text x="996" y="155" fill="#788ba2" font-size="11" font-weight="700" letter-spacing="1">05 · RETURN</text>
+      <text x="954" y="199" fill="#17283c" font-size="15" font-weight="700">Plan the handoff</text>
+      <text x="954" y="222" fill="#52657d" font-size="13">Coordinate a documented</text>
+      <text x="954" y="241" fill="#52657d" font-size="13">return with participants.</text>
+    </g>
+  </g>
+  <text x="42" y="309" fill="#71839a" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="12">Scores are deterministic rankings, not probabilities, image matches, or proof of ownership.</text>
+</svg>
