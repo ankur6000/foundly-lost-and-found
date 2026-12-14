@@ -16,6 +16,7 @@ Foundly is a full-stack web application built with Next.js, React, TypeScript, P
 - **Claims and secure handoffs**, including face/liveness checks, one-time codes, signed agreements, and dispatch records where configured.
 - **Member accounts and administration** with notifications, support conversations, audit records, and account-risk controls.
 - **Optional integrations** for email delivery, Google sign-in, geocoding, AI assistance, and carrier booking.
+- **Public information pages** for About, Contact, Privacy Policy, and Refund Policy.
 
 ## 📚 Detailed documentation
 

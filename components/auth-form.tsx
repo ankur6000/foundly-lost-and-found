@@ -536,7 +536,7 @@ export function AuthForm({ mode, adminMode = false }: Props) {
           <p className="auth-safe-note"><ShieldCheck size={13} /> Passwords are securely hashed before database storage. Profile media is encrypted before it reaches the database.</p>
         </section>
       </div>
-      <div className="auth-footer">© {getISTYearMonth(new Date()).year} Foundly <span>·</span> Made for things that matter</div>
+      <div className="auth-footer">© {getISTYearMonth(new Date()).year} Foundly <span>·</span> Made for things that matter<nav aria-label="Legal and support"><Link href="/privacy-policy">Privacy policy</Link><Link href="/contact">Contact</Link></nav></div>
     </main>
   );
 }

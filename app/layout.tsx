@@ -3,6 +3,7 @@ import "./globals.css";
 import "./account-controls.css";
 import "./inbox.css";
 import "./item-status.css";
+import "./legal-pages.css";
 import { PwaRegister } from "@/components/pwa-install";
 import { SuccessToast } from "@/components/success-toast";
 import { ClearBrowserDemoData } from "@/components/clear-browser-demo-data";

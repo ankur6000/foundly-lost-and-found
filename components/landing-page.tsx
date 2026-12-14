@@ -293,7 +293,7 @@ export function LandingPage() {
         </main>
 
         <footer className="site-footer">
-          <div className="container footer-row"><Brand /><span>Made for the things that matter to you. © {getISTYearMonth(new Date()).year} Foundly</span><div className="footer-links"><a href="#how-it-works">How it works</a><a href="#safety">Privacy</a><a href="mailto:hello@foundly.example">Contact</a></div></div>
+          <div className="container footer-row"><Brand /><span>Made for the things that matter to you. © {getISTYearMonth(new Date()).year} Foundly</span><div className="footer-links"><a href="#how-it-works">How it works</a><Link href="/about">About</Link><Link href="/contact">Contact</Link><Link href="/refund-policy">Refunds</Link><Link href="/privacy-policy">Privacy policy</Link></div></div>
         </footer>
       </div>
       <AnimatePresence>{modalType && <SmartUploadModal initialType={modalType} onClose={() => setModalType(null)} />}</AnimatePresence>
