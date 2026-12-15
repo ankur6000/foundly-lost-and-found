@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: foundly-lost-and-found
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run db:generate && npm run build
+    startCommand: npm run start
+    healthCheckPath: /api/connectivity
+    envVars:
+      - key: MONGODB_URI
+        sync: false
+      - key: AI_ENCRYPTION_KEY
+        sync: false
+      - key: NEXT_PUBLIC_APP_URL
+        sync: false
+      - key: FACE_MODEL_BASE_URL
+        sync: false
+      - key: NEXT_PUBLIC_FOUNDLY_RETURN_ADDRESS
+        sync: false

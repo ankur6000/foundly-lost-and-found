@@ -1,0 +1,47 @@
+{
+  "name": "foundly-lost-and-found",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --webpack",
+    "build": "next build",
+    "start": "next start",
+    "db:generate": "node --env-file=.env.local node_modules/prisma/build/index.js generate",
+    "db:push": "node --env-file=.env.local node_modules/prisma/build/index.js db push",
+    "admin:promote": "node --env-file=.env.local scripts/promote-admin.mjs",
+    "admin:bootstrap": "node --env-file=.env.local scripts/bootstrap-admin.mjs"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "^1.1.0",
+    "@prisma/client": "^6.19.0",
+    "@tensorflow/tfjs-backend-cpu": "^4.22.0",
+    "@tensorflow/tfjs-backend-wasm": "^4.22.0",
+    "@tensorflow/tfjs-converter": "^4.22.0",
+    "@tensorflow/tfjs-core": "^4.22.0",
+    "@vladmandic/human": "^3.3.6",
+    "framer-motion": "^12.6.2",
+    "lucide-react": "^0.468.0",
+    "next": "^16.2.0",
+    "node-tectonic": "^1.1.0",
+    "nodemailer": "^10.3.1",
+    "openai": "^4.86.1",
+    "pdf-lib": "^1.17.1",
+    "pdf-lib-encrypt": "^1.0.3",
+    "pdfjs-dist": "^6.5.438",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "sharp": "^0.33.5",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.10",
+    "@types/react": "^19.0.10",
+    "@types/react-dom": "^19.0.4",
+    "autoprefixer": "^10.4.21",
+    "flag-icons": "^7.6.0",
+    "postcss": "^8.5.3",
+    "prisma": "^6.19.0",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.9.3"
+  }
+}

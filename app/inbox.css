@@ -1,0 +1,41 @@
+.admin-message-center{overflow:hidden}
+.admin-message-layout,.account-inbox-layout{display:grid;grid-template-columns:minmax(230px,.72fr) minmax(0,1.65fr);align-items:stretch;gap:16px;margin-top:16px}
+.admin-thread-list-panel{display:grid;grid-template-rows:auto auto minmax(0,1fr);min-width:0;min-height:520px;max-height:760px;overflow:hidden;border:1px solid #e9e7ef;border-radius:14px;background:#faf9fc}
+.thread-list-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 15px 11px;border-bottom:1px solid #eeecf2}
+.thread-list-heading strong{color:#373747;font-size:13px}.thread-list-heading span{color:#888796;font-size:11px}
+.thread-filter-row{display:flex;gap:6px;padding:10px 12px;border-bottom:1px solid #eeecf2}
+.thread-filter-row button{min-height:30px;padding:0 10px;border:1px solid transparent;border-radius:999px;color:#777684;background:transparent;font:inherit;font-size:11px;font-weight:650;cursor:pointer}
+.thread-filter-row button:hover{background:#f1eff7}.thread-filter-row button.selected{border-color:#e2ddf8;color:#5e4bc0;background:#f1efff}
+.admin-thread-list,.account-thread-list{display:grid;align-content:start;gap:8px;min-width:0;overflow:auto;padding:10px}
+.message-thread-button{gap:6px;padding:12px;border:1px solid #e9e7ee;border-radius:11px;color:#454554;background:#fff;transition:border-color .15s ease,background .15s ease,box-shadow .15s ease}
+.message-thread-button:hover{border-color:#d8d2f4;background:#fdfcff}.message-thread-button.selected{border-color:#bdb0f4;background:#f7f5ff;box-shadow:0 0 0 2px #7862dd12}
+.message-thread-button.high-priority{border-left:3px solid #d69b30}.message-thread-button strong{overflow:hidden;color:#383848;font-size:12px;font-weight:750;text-overflow:ellipsis;white-space:nowrap}
+.message-thread-button span{overflow:hidden;color:#737382;font-size:11px;text-overflow:ellipsis;white-space:nowrap}.message-thread-button small{color:#8b8997;font-size:10px;line-height:1.5}
+.thread-list-empty{margin:0;padding:20px 12px;color:#858493;font-size:12px;line-height:1.6}
+.admin-thread-content{align-content:start;gap:12px;min-width:0;min-height:520px;padding:16px;border:1px solid #e9e7ef;border-radius:14px;background:#fff;box-shadow:0 3px 12px #29203a08}
+.thread-detail-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding-bottom:13px;border-bottom:1px solid #efedf3}
+.thread-detail-heading>div{display:grid;gap:4px;min-width:0}.thread-detail-heading>div>span,.thread-compose-heading>span{color:#817c99;font-size:10px;font-weight:750;letter-spacing:.08em;text-transform:uppercase}
+.thread-detail-heading h3,.thread-compose-heading h3{margin:0;color:#333344;font-size:17px;letter-spacing:-.025em;line-height:1.35;overflow-wrap:anywhere}
+.thread-detail-heading small{color:#777785;font-size:11px;overflow-wrap:anywhere}
+.thread-status-pill{flex:none;padding:6px 9px;border:1px solid #dcebdc;border-radius:999px;color:#367148;background:#f0f8f1;font-size:10px;font-weight:750;white-space:nowrap}
+.thread-status-pill.is-closed{border-color:#e4e1e9;color:#73717d;background:#f4f3f6}
+.message-history{display:grid;align-content:start;gap:10px;max-height:430px;min-height:100px;overflow:auto;padding:3px 2px 7px}
+.message-bubble{width:min(86%,680px);padding:12px 14px;border:1px solid #eceaf1;border-radius:13px;background:#faf9fc}
+.message-bubble.from-member{justify-self:start;border-top-left-radius:5px}.message-bubble.from-admin{justify-self:end;border-color:#e2ddf6;border-top-right-radius:5px;background:#f6f4ff}
+.message-bubble strong{color:#484657;font-size:11px;font-weight:750}.message-bubble p{margin:7px 0;color:#454553;font-size:12px;line-height:1.6;overflow-wrap:anywhere;white-space:pre-wrap}.message-bubble small{color:#898794;font-size:10px}
+.admin-thread-close{grid-template-columns:minmax(130px,.8fr) minmax(180px,1.2fr) auto;align-items:end;gap:11px;padding:13px;border-color:#ebe8f1;border-radius:12px;background:#faf9fc}
+.admin-thread-close>div{display:grid;gap:4px}.admin-thread-close>div strong{color:#494756;font-size:11px}.admin-thread-close>div span{color:#898795;font-size:10px;line-height:1.45}
+.admin-thread-close label{gap:6px;color:#666574;font-size:10px}.admin-thread-close input{min-height:36px;border-radius:8px;padding:8px 10px;font-size:11px}
+.admin-thread-close .button{min-height:36px;border-color:#ded8f4;color:#5b48b6;background:#f3f0ff;font-size:10px}.admin-thread-close .button:hover{background:#ebe7ff}
+.thread-closed-notice{display:grid;gap:5px;padding:13px 14px;border:1px solid #e3e1e9;border-radius:11px;color:#666572;background:#f7f6f9}
+.thread-closed-notice strong{color:#4e4c5a;font-size:12px}.thread-closed-notice span{font-size:11px;line-height:1.55}
+.thread-compose-heading{display:grid;gap:6px;padding:8px 0 13px;border-bottom:1px solid #efedf3}.thread-compose-heading p{margin:0;color:#7d7b89;font-size:11px;line-height:1.5}
+.thread-reply-heading{display:grid;gap:4px}.thread-reply-heading strong{color:#454454;font-size:12px}.thread-reply-heading span{color:#8a8995;font-size:10px}
+.thread-compose-actions{display:flex;align-items:center;justify-content:space-between;gap:10px}.thread-compose-actions>span{color:#6d6b79;font-size:10px;font-weight:700}
+.admin-compose-form{gap:10px}.admin-compose-form>label{gap:6px;color:#646372;font-size:10px}.admin-compose-form input,.admin-compose-form textarea,.admin-compose-form select{min-height:38px;border-radius:9px;padding:9px 11px;font-size:11px}.admin-compose-form textarea{min-height:110px;line-height:1.55}.admin-compose-form .button-primary{min-height:40px;font-size:11px}
+.admin-tools{flex-wrap:wrap}
+.account-inbox-layout .account-thread-list{min-height:390px;max-height:620px;border:1px solid #e9e7ef;border-radius:14px;background:#faf9fc}
+.account-inbox-layout .admin-thread-content{min-height:390px}
+.account-inbox-layout .admin-thread-close{grid-template-columns:minmax(130px,.8fr) minmax(180px,1.2fr) auto}
+@media(max-width:900px){.admin-message-layout,.account-inbox-layout{grid-template-columns:minmax(200px,.7fr) minmax(0,1.3fr);gap:11px}.admin-thread-content{padding:13px}.admin-thread-close,.account-inbox-layout .admin-thread-close{grid-template-columns:minmax(0,1fr) auto}.admin-thread-close>div{grid-column:1/-1}}
+@media(max-width:700px){.admin-message-layout,.account-inbox-layout{grid-template-columns:minmax(0,1fr)}.admin-thread-list-panel{min-height:260px;max-height:360px}.account-inbox-layout .account-thread-list{min-height:220px;max-height:320px}.admin-thread-content,.account-inbox-layout .admin-thread-content{min-height:360px;padding:12px}.message-history{max-height:360px}.message-bubble{width:min(94%,680px)}.admin-thread-close,.account-inbox-layout .admin-thread-close{grid-template-columns:minmax(0,1fr)}.admin-thread-close>div{grid-column:auto}.admin-thread-close .button{justify-content:center}.thread-detail-heading h3{font-size:15px}.admin-tools{justify-content:flex-start}}

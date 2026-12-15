@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="360" viewBox="0 0 1440 360" role="img" aria-labelledby="title description">
+  <title id="title">Foundly: from report to return</title>
+  <desc id="description">Four steps connect item reporting, potential match discovery, claim verification, and a coordinated return.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f2f7ff"/>
+      <stop offset="1" stop-color="#f3fbf8"/>
+    </linearGradient>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M1 1 9 5 1 9" fill="none" stroke="#91a4ba" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect width="1440" height="360" rx="28" fill="url(#background)"/>
+  <text x="64" y="62" fill="#13243a" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="29" font-weight="750">A thoughtful path from report to reunion</text>
+  <text x="64" y="92" fill="#52657d" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="16">People stay in control at every step. A match is a lead, not proof of ownership.</text>
+
+  <g font-family="Inter, ui-sans-serif, system-ui, sans-serif">
+    <path d="M342 207h38" fill="none" stroke="#91a4ba" stroke-width="2" marker-end="url(#arrow)"/>
+    <path d="M690 207h38" fill="none" stroke="#91a4ba" stroke-width="2" marker-end="url(#arrow)"/>
+    <path d="M1038 207h38" fill="none" stroke="#91a4ba" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <g>
+      <rect x="64" y="126" width="278" height="166" rx="20" fill="#fff" stroke="#dbe5f0"/>
+      <circle cx="101" cy="164" r="20" fill="#e8f0ff"/>
+      <path d="M94 155h12l6 6v14H94zM106 155v7h6M98 166h10M98 171h8" fill="none" stroke="#3569b8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="132" y="170" fill="#788ba2" font-size="12" font-weight="700" letter-spacing="1.2">01 · REPORT</text>
+      <text x="88" y="217" fill="#17283c" font-size="20" font-weight="700">Describe the item</text>
+      <text x="88" y="245" fill="#52657d" font-size="14">Add useful details and a</text>
+      <text x="88" y="266" fill="#52657d" font-size="14">photo you have reviewed.</text>
+    </g>
+
+    <g>
+      <rect x="412" y="126" width="278" height="166" rx="20" fill="#fff" stroke="#dbe5f0"/>
+      <circle cx="449" cy="164" r="20" fill="#e7f7f2"/>
+      <circle cx="446" cy="161" r="8" fill="none" stroke="#23826a" stroke-width="2"/>
+      <path d="m452 167 7 7M442 161h8M446 157v8" fill="none" stroke="#23826a" stroke-width="1.8" stroke-linecap="round"/>
+      <text x="480" y="170" fill="#788ba2" font-size="12" font-weight="700" letter-spacing="1.2">02 · DISCOVER</text>
+      <text x="436" y="217" fill="#17283c" font-size="20" font-weight="700">Review likely leads</text>
+      <text x="436" y="245" fill="#52657d" font-size="14">Transparent scores rank</text>
+      <text x="436" y="266" fill="#52657d" font-size="14">reports with shared details.</text>
+    </g>
+
+    <g>
+      <rect x="760" y="126" width="278" height="166" rx="20" fill="#fff" stroke="#dbe5f0"/>
+      <circle cx="797" cy="164" r="20" fill="#fff3df"/>
+      <path d="M797 151 808 155v8c0 7-5 12-11 15-6-3-11-8-11-15v-8z" fill="none" stroke="#a76b13" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="m792 164 4 4 7-8" fill="none" stroke="#a76b13" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="828" y="170" fill="#788ba2" font-size="12" font-weight="700" letter-spacing="1.2">03 · VERIFY</text>
+      <text x="784" y="217" fill="#17283c" font-size="20" font-weight="700">Review the claim</text>
+      <text x="784" y="245" fill="#52657d" font-size="14">Claim checks and human</text>
+      <text x="784" y="266" fill="#52657d" font-size="14">approval stay independent.</text>
+    </g>
+
+    <g>
+      <rect x="1108" y="126" width="278" height="166" rx="20" fill="#fff" stroke="#dbe5f0"/>
+      <circle cx="1145" cy="164" r="20" fill="#f1eaff"/>
+      <path d="m1134 161 11-7 11 7v13l-11 6-11-6zM1134 161l11 7 11-7M1145 168v12" fill="none" stroke="#7050a5" stroke-width="1.7" stroke-linejoin="round"/>
+      <text x="1176" y="170" fill="#788ba2" font-size="12" font-weight="700" letter-spacing="1.2">04 · RETURN</text>
+      <text x="1132" y="217" fill="#17283c" font-size="20" font-weight="700">Coordinate a handoff</text>
+      <text x="1132" y="245" fill="#52657d" font-size="14">Agree on a safer return</text>
+      <text x="1132" y="266" fill="#52657d" font-size="14">with the people involved.</text>
+    </g>
+  </g>
+  <text x="64" y="330" fill="#71839a" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="12">Illustrative workflow · Matches assist discovery; they do not prove ownership.</text>
+</svg>
