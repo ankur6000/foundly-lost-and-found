@@ -4,9 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "next dev --webpack",
-    "build": "next build",
+    "build": "npm run db:generate && next build",
     "start": "next start",
-    "db:generate": "node --env-file=.env.local node_modules/prisma/build/index.js generate",
+    "db:generate": "node node_modules/prisma/build/index.js generate",
     "db:push": "node --env-file=.env.local node_modules/prisma/build/index.js db push",
     "admin:promote": "node --env-file=.env.local scripts/promote-admin.mjs",
     "admin:bootstrap": "node --env-file=.env.local scripts/bootstrap-admin.mjs"
