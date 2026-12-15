@@ -1,0 +1,697 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("MONGODB_URI")
+}
+
+enum ItemType {
+  LOST
+  FOUND
+}
+
+enum ItemStatus {
+  SEARCHING
+  AI_MATCHED
+  CLAIM_PENDING
+  RETURNED
+  CLOSED
+}
+
+enum MatchStatus {
+  SUGGESTED
+  NOTIFIED
+  CLAIMED
+  CONFIRMED
+  REJECTED
+  EXPIRED
+}
+
+enum ClaimStatus {
+  PENDING
+  ANSWERED
+  APPROVED
+  REJECTED
+  EXPIRED
+}
+
+enum NotificationChannel {
+  EMAIL
+  SMS
+  PUSH
+}
+
+enum NotificationStatus {
+  QUEUED
+  SENT
+  FAILED
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum AccountStatus {
+  ACTIVE
+  HOLD
+  FROZEN
+  BLOCKED
+}
+
+enum SupportThreadStatus {
+  WAITING_USER
+  WAITING_ADMIN
+  CLOSED
+}
+
+enum NameChangeStatus {
+  PENDING_MANUAL
+  APPROVED
+  REJECTED
+}
+
+enum ComplaintStatus {
+  OPEN
+  IN_REVIEW
+  RESOLVED
+  REJECTED
+}
+
+enum LocationSource {
+  DEVICE
+  MANUAL
+}
+
+enum HandoffStatus {
+  PENDING
+  COMPLETED
+  CANCELLED
+}
+
+enum DeliveryMode {
+  IN_PERSON
+  COURIER
+}
+
+enum DispatchStatus {
+  READY_FOR_PICKUP
+  QUEUED
+  DISPATCHED
+  PICKED_UP
+  IN_TRANSIT
+  DELIVERED
+  FAILED
+  CANCELLED
+}
+
+model User {
+  id                        String                    @id @default(cuid()) @map("_id")
+  email                     String                    @unique
+  passwordHash              String?
+  phone                     String?
+  name                      String?
+  addressLine1              String?
+  addressLine2              String?
+  city                      String?
+  region                    String?
+  postalCode                String?
+  country                   String?
+  latitude                  Float?
+  longitude                 Float?
+  /**
+   * Sensitive profile media is AES-256-GCM encrypted before it reaches MongoDB.
+   */
+  profilePhotoEncrypted     Bytes?
+  profilePhotoMime          String?
+  signatureEncrypted        Bytes?
+  signatureMime             String?
+  profileConsentAt          DateTime?
+  emailVerifiedAt           DateTime?
+  phoneVerifiedAt           DateTime?
+  role                      UserRole                  @default(USER)
+  accountStatus             AccountStatus             @default(ACTIVE)
+  passwordChangedAt         DateTime                  @default(now())
+  lastLoginAt               DateTime                  @default(now())
+  lastActivityAt            DateTime                  @default(now())
+  failedLoginCount          Int                       @default(0)
+  faceClaimOtpSendCount     Int?                      @default(0)
+  faceClaimOtpCooldownUntil DateTime?
+  createdAt                 DateTime                  @default(now())
+  updatedAt                 DateTime                  @updatedAt
+  items                     Item[]
+  claims                    Claim[]
+  notifications             Notification[]
+  sessions                  Session[]
+  agreementsCreated         HandoffAgreement[]        @relation("AgreementCreator")
+  agreementsAsGiver         HandoffAgreement[]        @relation("AgreementGiver")
+  agreementsAsReceiver      HandoffAgreement[]        @relation("AgreementReceiver")
+  authoredNotifications     Notification[]            @relation("NotificationAuthor")
+  riskEvents                RiskEvent[]
+  supportThreads            SupportThread[]           @relation("SupportThreadOwner")
+  authoredMessages          SupportMessage[]          @relation("SupportMessageAuthor")
+  nameChangeRequests        NameChangeRequest[]
+  adminAuditLogs            AdminAuditLog[]           @relation("AdminAuditActor")
+  complaints                Complaint[]
+  assistantConversations    AssistantConversation[]
+  sessionTelemetry          SessionTelemetry[]
+  passwordResetTokens       PasswordResetToken[]
+  pendingImageAnalyses      PendingImageAnalysis[]
+  faceVerificationAttempts  FaceVerificationAttempt[]
+
+  @@index([createdAt])
+}
+
+model Item {
+  id                    String             @id @default(cuid()) @map("_id")
+  reporterId            String?
+  reporter              User?              @relation(fields: [reporterId], references: [id], onDelete: SetNull)
+  type                  ItemType
+  status                ItemStatus         @default(SEARCHING)
+  title                 String
+  description           String
+  category              String
+  brand                 String?
+  color                 String?
+  distinguishingMarks   Json               @default("[]")
+  condition             String?
+  modelNumber           String?
+  serialNumberEncrypted Bytes?
+  claimRequirements     String[]           @default([])
+  privateHintsEncrypted Bytes?
+  visionTags            Json               @default("{}")
+  /**
+   * AES-256-GCM encrypted OCR. Decrypt only in trusted server code.
+   */
+  ocrTextEncrypted      Bytes?
+  /**
+   * Public derivative with sensitive image regions masked.
+   */
+  publicImageUrl        String?
+  publicImageData       Bytes?
+  publicImageMime       String?
+  /**
+   * Private original object-storage key; never expose in public APIs.
+   */
+  privateImageKey       String?
+  eventDate             DateTime?
+  locationLabel         String?
+  latitude              Float?
+  longitude             Float?
+  locationSource        LocationSource?
+  /**
+   * 1536-dimension text embedding stored as a MongoDB numeric array.
+   */
+  embedding             Float[]            @default([])
+  isPublic              Boolean            @default(true)
+  createdAt             DateTime           @default(now())
+  updatedAt             DateTime           @updatedAt
+  reporterEmailSnapshot String?
+  matchesAsLost         Match[]            @relation("LostItem")
+  matchesAsFound        Match[]            @relation("FoundItem")
+  claims                Claim[]
+  notifications         Notification[]
+  reminderLogs          ItemReminderLog[]
+  agreementsAsLost      HandoffAgreement[] @relation("AgreementLostItem")
+  agreementsAsFound     HandoffAgreement[] @relation("AgreementFoundItem")
+
+  @@index([type, status, createdAt])
+  @@index([category, eventDate])
+  @@index([latitude, longitude])
+  @@index([reporterId])
+}
+
+model Session {
+  id                        String    @id @default(cuid()) @map("_id")
+  userId                    String
+  tokenHash                 String    @unique
+  expiresAt                 DateTime
+  createdAt                 DateTime  @default(now())
+  user                      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deviceLabel               String?
+  userAgent                 String?
+  locationTrackingConsentAt DateTime?
+
+  @@index([userId, expiresAt])
+  @@index([expiresAt])
+}
+
+model HandoffAgreement {
+  id                         String            @id @default(cuid()) @map("_id")
+  lostItemId                 String
+  foundItemId                String
+  lostItem                   Item              @relation("AgreementLostItem", fields: [lostItemId], references: [id], onDelete: Restrict)
+  foundItem                  Item              @relation("AgreementFoundItem", fields: [foundItemId], references: [id], onDelete: Restrict)
+  createdByUserId            String
+  createdBy                  User              @relation("AgreementCreator", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  giverUserId                String
+  giver                      User              @relation("AgreementGiver", fields: [giverUserId], references: [id], onDelete: Restrict)
+  receiverUserId             String
+  receiver                   User              @relation("AgreementReceiver", fields: [receiverUserId], references: [id], onDelete: Restrict)
+  claimId                    String?           @unique
+  claim                      Claim?            @relation(fields: [claimId], references: [id], onDelete: SetNull)
+  status                     HandoffStatus     @default(PENDING)
+  handoffLocationLabel       String?
+  handoffLatitude            Float?
+  handoffLongitude           Float?
+  handoffLocationSource      LocationSource?
+  giverNameSnapshot          String
+  giverEmailSnapshot         String
+  giverPhoneSnapshot         String?
+  giverAddressSnapshot       String?
+  receiverNameSnapshot       String
+  receiverEmailSnapshot      String
+  receiverPhoneSnapshot      String?
+  receiverAddressSnapshot    String?
+  lostItemTitleSnapshot      String
+  foundItemTitleSnapshot     String
+  lostPhotoSnapshot          Bytes?
+  lostPhotoSnapshotMime      String?
+  foundPhotoSnapshot         Bytes?
+  foundPhotoSnapshotMime     String?
+  giverPhotoEncrypted        Bytes?
+  giverPhotoMime             String?
+  giverSignatureEncrypted    Bytes?
+  receiverSignatureEncrypted Bytes?
+  receiverPhotoEncrypted     Bytes?
+  receiverPhotoMime          String?
+  giverIpEncrypted           Bytes?
+  receiverIpEncrypted        Bytes?
+  giverLatitude              Float?
+  giverLongitude             Float?
+  receiverLatitude           Float?
+  receiverLongitude          Float?
+  agreementPdfEncrypted      Bytes?
+  agreementPdfSha256         String?
+  agreementPdfGeneratedAt    DateTime?
+  giverSignedAt              DateTime?
+  receiverSignedAt           DateTime?
+  giverConsentAt             DateTime?
+  receiverConsentAt          DateTime?
+  createdAt                  DateTime          @default(now())
+  updatedAt                  DateTime          @updatedAt
+  completedAt                DateTime?
+  dispatch                   DeliveryDispatch?
+
+  @@index([status, createdAt])
+  @@index([giverUserId, status])
+  @@index([receiverUserId, status])
+  @@index([lostItemId, foundItemId])
+}
+
+model Match {
+  id                String         @id @default(cuid()) @map("_id")
+  lostItemId        String
+  foundItemId       String
+  lostItem          Item           @relation("LostItem", fields: [lostItemId], references: [id], onDelete: Cascade)
+  foundItem         Item           @relation("FoundItem", fields: [foundItemId], references: [id], onDelete: Cascade)
+  confidence        Float
+  semanticScore     Float?
+  visualScore       Float?
+  locationDistanceM Float?
+  status            MatchStatus    @default(SUGGESTED)
+  notifiedAt        DateTime?
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+  claims            Claim[]
+  notifications     Notification[]
+
+  @@unique([lostItemId, foundItemId])
+  @@index([status, confidence])
+  @@index([createdAt])
+}
+
+model Claim {
+  id                       String            @id @default(cuid()) @map("_id")
+  matchId                  String
+  itemId                   String
+  claimantId               String?
+  match                    Match             @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  item                     Item              @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  claimant                 User?             @relation(fields: [claimantId], references: [id], onDelete: SetNull)
+  /**
+   * Challenge and answer are encrypted separately with authenticated encryption.
+   */
+  challengeEncrypted       Bytes
+  expectedAnswerHmac       String
+  answerEncrypted          Bytes?
+  /**
+   * Encrypted only after the claimant passes the browser face and blink gate.
+   */
+  claimantFaceEncrypted    Bytes?
+  claimantFaceMime         String?
+  faceSimilarity           Float?
+  faceVerifiedAt           DateTime?
+  faceLivenessAt           DateTime?
+  claimantFaceConsentAt    DateTime?
+  status                   ClaimStatus       @default(PENDING)
+  attempts                 Int               @default(0)
+  expiresAt                DateTime
+  verifiedAt               DateTime?
+  claimantCourierConsentAt DateTime?
+  reviewerCourierConsentAt DateTime?
+  createdAt                DateTime          @default(now())
+  agreement                HandoffAgreement?
+  dispatch                 DeliveryDispatch?
+
+  @@index([matchId, status])
+  @@index([claimantId, createdAt])
+  @@index([expiresAt])
+}
+
+/**
+ * One-time, server-verified face and liveness challenge used to submit a claim.
+ */
+model FaceVerificationAttempt {
+  id                 String    @id @default(cuid()) @map("_id")
+  userId             String
+  user               User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash          String    @unique
+  challengeDirection String
+  consentAt          DateTime
+  expiresAt          DateTime
+  emailOtpHash       String?
+  emailOtpExpiresAt  DateTime?
+  emailOtpSentAt     DateTime?
+  emailOtpVerifiedAt DateTime?
+  emailOtpAttempts   Int       @default(0)
+  verifiedAt         DateTime?
+  usedAt             DateTime?
+  similarity         Float?
+  captureSha256      String?
+  profilePhotoSha256 String?
+  createdAt          DateTime  @default(now())
+
+  @@index([userId, createdAt])
+  @@index([expiresAt])
+  @@index([userId, emailOtpSentAt])
+  @@index([userId, emailOtpExpiresAt])
+}
+
+model Notification {
+  id          String              @id @default(cuid()) @map("_id")
+  userId      String
+  user        User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  itemId      String?
+  matchId     String?
+  channel     NotificationChannel
+  status      NotificationStatus  @default(QUEUED)
+  title       String              @default("Foundly update")
+  message     String              @default("")
+  href        String?
+  readAt      DateTime?
+  destination String
+  template    String
+  createdById String?
+  createdBy   User?               @relation("NotificationAuthor", fields: [createdById], references: [id], onDelete: SetNull)
+  item        Item?               @relation(fields: [itemId], references: [id], onDelete: SetNull)
+  match       Match?              @relation(fields: [matchId], references: [id], onDelete: SetNull)
+  sentAt      DateTime?
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+
+  @@index([userId, createdAt])
+  @@index([readAt, createdAt])
+  @@index([status, createdAt])
+}
+
+model Courier {
+  id           String             @id @default(cuid()) @map("_id")
+  name         String
+  company      String
+  email        String
+  phone        String
+  addressLine1 String
+  addressLine2 String?
+  city         String
+  region       String?
+  postalCode   String?
+  country      String
+  routingRank  Int                @default(100)
+  rating       Float              @default(5)
+  isActive     Boolean            @default(true)
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+  dispatches   DeliveryDispatch[]
+
+  @@index([isActive, routingRank, rating])
+}
+
+model DeliveryDispatch {
+  id                      String                @id @default(cuid()) @map("_id")
+  claimId                 String                @unique
+  claim                   Claim                 @relation(fields: [claimId], references: [id], onDelete: Cascade)
+  agreementId             String                @unique
+  agreement               HandoffAgreement      @relation(fields: [agreementId], references: [id], onDelete: Cascade)
+  courierId               String?
+  courier                 Courier?              @relation(fields: [courierId], references: [id], onDelete: SetNull)
+  mode                    DeliveryMode
+  status                  DispatchStatus
+  distanceM               Float?
+  trackingCode            String                @unique
+  providerAwb             String?               @unique
+  trackingUrl             String?
+  courierCandidates       Json                  @default("[]")
+  courierNameSnapshot     String?
+  courierCompanySnapshot  String?
+  courierEmailSnapshot    String?
+  courierPhoneSnapshot    String?
+  courierAddressSnapshot  String?
+  pickupNameSnapshot      String
+  pickupPhoneSnapshot     String?
+  pickupAddressSnapshot   String
+  deliveryNameSnapshot    String
+  deliveryPhoneSnapshot   String?
+  deliveryAddressSnapshot String
+  pickupLatitude          Float?
+  pickupLongitude         Float?
+  deliveryLatitude        Float?
+  deliveryLongitude       Float?
+  dispatchedAt            DateTime?
+  deliveredAt             DateTime?
+  adminNote               String?
+  createdAt               DateTime              @default(now())
+  updatedAt               DateTime              @updatedAt
+  statusEvents            DispatchStatusEvent[]
+
+  @@index([status, createdAt])
+  @@index([courierId, status])
+}
+
+model DispatchStatusEvent {
+  id         String           @id @default(cuid()) @map("_id")
+  dispatchId String
+  dispatch   DeliveryDispatch @relation(fields: [dispatchId], references: [id], onDelete: Cascade)
+  status     DispatchStatus
+  note       String?
+  actorId    String?
+  createdAt  DateTime         @default(now())
+
+  @@index([dispatchId, createdAt])
+}
+
+model RiskEvent {
+  id             String    @id @default(cuid()) @map("_id")
+  userId         String
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category       String
+  title          String
+  details        String
+  deduction      Int       @default(10)
+  resolvedAt     DateTime?
+  resolutionNote String?
+  createdAt      DateTime  @default(now())
+
+  @@index([userId, resolvedAt, createdAt])
+}
+
+model SupportThread {
+  id                  String              @id @default(cuid()) @map("_id")
+  userId              String
+  user                User                @relation("SupportThreadOwner", fields: [userId], references: [id], onDelete: Cascade)
+  subject             String
+  status              SupportThreadStatus @default(WAITING_ADMIN)
+  requireReply        Boolean             @default(false)
+  replyDueAt          DateTime?
+  replyRemindersSent  Int                 @default(0)
+  highPriority        Boolean             @default(false)
+  adminReplyDueAt     DateTime?
+  adminReplyOverdueAt DateTime?
+  lastMessageAt       DateTime            @default(now())
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+  messages            SupportMessage[]
+
+  @@index([userId, status, lastMessageAt])
+  @@index([requireReply, replyDueAt, status])
+}
+
+model SupportMessage {
+  id        String        @id @default(cuid()) @map("_id")
+  threadId  String
+  thread    SupportThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  senderId  String
+  sender    User          @relation("SupportMessageAuthor", fields: [senderId], references: [id], onDelete: Cascade)
+  isAdmin   Boolean       @default(false)
+  body      String
+  createdAt DateTime      @default(now())
+
+  @@index([threadId, createdAt])
+}
+
+model NameChangeRequest {
+  id                String           @id @default(cuid()) @map("_id")
+  userId            String
+  user              User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  currentName       String
+  proposedName      String
+  extractedName     String?
+  documentEncrypted Bytes
+  documentMime      String
+  status            NameChangeStatus @default(PENDING_MANUAL)
+  reviewerNote      String?
+  reviewedAt        DateTime?
+  createdAt         DateTime         @default(now())
+
+  @@index([status, createdAt])
+  @@index([userId, createdAt])
+}
+
+model SystemSetting {
+  id                       String    @id @default("global") @map("_id")
+  unclaimedReminderEnabled Boolean   @default(false)
+  unclaimedReminderDays    Int       @default(30)
+  lastReminderRunAt        DateTime?
+  newsletterEnabled        Boolean   @default(false)
+  newsletterInterval       Int       @default(1)
+  newsletterUnit           String    @default("MONTH")
+  newsletterNextRunAt      DateTime?
+  lastNewsletterRunAt      DateTime?
+  supportReplyDeadlineDays Int       @default(7)
+  supportReminderCount     Int       @default(2)
+  lastMaintenanceRunAt     DateTime?
+  updatedAt                DateTime  @updatedAt
+}
+
+model ItemReminderLog {
+  id        String   @id @default(cuid()) @map("_id")
+  itemId    String
+  item      Item     @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  recipient String
+  status    String
+  sentAt    DateTime @default(now())
+
+  @@index([itemId, sentAt])
+}
+
+model AdminAuditLog {
+  id         String   @id @default(cuid()) @map("_id")
+  actorId    String?
+  actor      User?    @relation("AdminAuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+  action     String
+  targetType String
+  targetId   String?
+  details    Json     @default("{}")
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([targetType, targetId, createdAt])
+}
+
+model Complaint {
+  id          String          @id @default(cuid()) @map("_id")
+  userId      String
+  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject     String
+  category    String
+  description String
+  status      ComplaintStatus @default(OPEN)
+  priority    String          @default("NORMAL")
+  adminNote   String?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  resolvedAt  DateTime?
+
+  @@index([status, priority, createdAt])
+  @@index([userId, status, createdAt])
+}
+
+model SessionTelemetry {
+  id          String   @id @default(cuid()) @map("_id")
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessionId   String
+  deviceLabel String
+  userAgent   String
+  ipEncrypted Bytes?
+  latitude    Float?
+  longitude   Float?
+  recordedAt  DateTime @default(now())
+
+  @@index([sessionId, recordedAt])
+  @@index([recordedAt])
+}
+
+model AssistantConversation {
+  id        String             @id @default(cuid()) @map("_id")
+  userId    String
+  user      User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String?
+  draftData Json?
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+  messages  AssistantMessage[]
+
+  @@index([userId, updatedAt])
+}
+
+model AssistantMessage {
+  id             String                @id @default(cuid()) @map("_id")
+  conversationId String
+  conversation   AssistantConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  role           String
+  content        String
+  createdAt      DateTime              @default(now())
+
+  @@index([conversationId, createdAt])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid()) @map("_id")
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, expiresAt])
+}
+
+model SystemHeartbeat {
+  id              String   @id @default(cuid()) @map("_id")
+  status          String
+  uptimeSeconds   Int
+  memoryUsedMb    Int
+  downtimeSeconds Int      @default(0)
+  recordedAt      DateTime @default(now())
+
+  @@index([recordedAt])
+}
+
+model PendingImageAnalysis {
+  id                   String   @id @default(cuid()) @map("_id")
+  userId               String
+  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash            String   @unique
+  analysisEncrypted    Bytes
+  maskedImageEncrypted Bytes
+  maskedImageMime      String   @default("image/jpeg")
+  createdAt            DateTime @default(now())
+  expiresAt            DateTime
+
+  @@index([userId, expiresAt])
+  @@index([expiresAt])
+}
