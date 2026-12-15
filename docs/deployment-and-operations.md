@@ -88,7 +88,9 @@ AI requests may involve member text or photos being sent to a third-party provid
 
 | Variable | Guidance |
 | --- | --- |
-| `EMAIL_PROVIDER` | Select `resend` or `gmail`; Resend is the default branch if the value is not `gmail`. |
+| `EMAIL_PROVIDER` | Select `brevo`, `resend`, or `gmail`; Resend is the default fallback. |
+| `BREVO_API_KEY` | Brevo server API key for HTTPS transactional email. |
+| `BREVO_FROM_EMAIL` | Verified Brevo sender in `Foundly <sender@example.com>` format. |
 | `RESEND_API_KEY` | Resend server API key. Use a sending-only key where available. |
 | `RESEND_FROM_EMAIL` | Sender identity on a domain verified with the provider. |
 | `GMAIL_USER` | Gmail account used for SMTP. |
@@ -162,6 +164,18 @@ When enabled, create a Google OAuth Web client. Configure the production JavaScr
 The app's Google flow uses short-lived state/flow cookies with `HttpOnly`, `SameSite=Lax`, path `/`, and production Secure behavior. Keep the OAuth client secret on the server and rotate it if exposed. Test account linking and first-time registration separately from returning-user sign-in. A successful Google login does not grant administrator permissions.
 
 ## 7. Email provider setup
+
+### Brevo
+
+Verify a sender address or domain in Brevo, create an API key, and set:
+
+```dotenv
+EMAIL_PROVIDER="brevo"
+BREVO_API_KEY="<api-key>"
+BREVO_FROM_EMAIL="Foundly <notifications@your-verified-domain.example>"
+```
+
+Brevo is contacted through its HTTPS API, so SMTP ports do not need to be reachable from Render.
 
 ### Resend
 

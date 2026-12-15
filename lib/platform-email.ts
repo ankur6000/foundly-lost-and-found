@@ -314,6 +314,10 @@ function configuredCredentials() {
   return { apiKey: process.env.RESEND_API_KEY, from: process.env.RESEND_FROM_EMAIL };
 }
 
+function configuredBrevoCredentials() {
+  return { apiKey: process.env.BREVO_API_KEY?.trim(), from: process.env.BREVO_FROM_EMAIL?.trim() };
+}
+
 let gmailTransporter: ReturnType<typeof nodemailer.createTransport> | null = null;
 let gmailTransporterPort: number | null = null;
 
@@ -394,7 +398,65 @@ function gmailMessage(prepared: PlatformEmailInput & { referenceNumber: string }
 }
 
 function emailProvider() {
-  return process.env.EMAIL_PROVIDER?.trim().toLowerCase() === "gmail" ? "gmail" : "resend";
+  const provider = process.env.EMAIL_PROVIDER?.trim().toLowerCase();
+  if (provider === "gmail") return "gmail";
+  if (provider === "brevo") return "brevo";
+  return "resend";
+}
+
+function brevoSender(from: string) {
+  const match = from.match(/^(.+?)\s*<([^<>]+)>$/);
+  return match ? { name: match[1].trim(), email: match[2].trim() } : { email: from };
+}
+
+async function sendBrevoEmail(input: PlatformEmailInput): Promise<PlatformEmailResult> {
+  input = await withNewsletterBanner(input);
+  const prepared = prepareEmail(input);
+  const { apiKey, from } = configuredBrevoCredentials();
+  if (!apiKey || !from) {
+    return { sent: false, configured: false, reason: "Brevo is selected but BREVO_API_KEY or BREVO_FROM_EMAIL is missing.", referenceNumber: prepared.referenceNumber };
+  }
+  let attachments: ReturnType<typeof attachmentPayload>;
+  try {
+    attachments = attachmentPayload(prepared.attachments);
+  } catch (error) {
+    return { sent: false, configured: true, reason: error instanceof Error ? error.message : "Email attachment could not be prepared.", referenceNumber: prepared.referenceNumber };
+  }
+  const body = JSON.stringify({
+    sender: brevoSender(from),
+    to: [{ email: prepared.to }],
+    subject: prepared.subject,
+    textContent: createText(prepared),
+    htmlContent: createHtml(prepared),
+    ...(attachments.length ? {
+      attachment: attachments.map((attachment) => ({
+        name: attachment.filename,
+        content: attachment.content,
+      })),
+    } : {}),
+  });
+  let lastError: unknown = null;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+        method: "POST",
+        headers: { "api-key": apiKey, "Content-Type": "application/json" },
+        signal: AbortSignal.timeout(20_000),
+        body,
+      });
+      if (response.ok) return { sent: true, configured: true, reason: null, referenceNumber: prepared.referenceNumber };
+      if (attempt === 0 && (response.status === 429 || response.status >= 500)) {
+        await new Promise((resolve) => setTimeout(resolve, 700));
+        continue;
+      }
+      return { sent: false, configured: true, retryable: response.status === 429 || response.status >= 500, reason: `The Brevo email provider returned HTTP ${response.status}.`, referenceNumber: prepared.referenceNumber };
+    } catch (error) {
+      lastError = error;
+      if (attempt === 0) await new Promise((resolve) => setTimeout(resolve, 700));
+    }
+  }
+  const detail = lastError instanceof Error ? lastError.message.replace(/[\r\n\t]+/g, " ").slice(0, 160) : "network timeout";
+  return { sent: false, configured: true, retryable: true, reason: `The Brevo email provider could not be reached after retry: ${detail}.`, referenceNumber: prepared.referenceNumber };
 }
 
 async function sendGmailEmail(input: PlatformEmailInput): Promise<PlatformEmailResult> {
@@ -435,6 +497,7 @@ export async function sendPlatformEmail(input: PlatformEmailInput): Promise<Plat
   input = await withNewsletterBanner(input);
   const prepared = prepareEmail(input);
   if (emailProvider() === "gmail") return sendGmailEmail(prepared);
+  if (emailProvider() === "brevo") return sendBrevoEmail(prepared);
   const { apiKey, from } = configuredCredentials();
   if (!apiKey || !from) return { sent: false, configured: false, reason: "Email delivery is not configured; the notification remains in Foundly.", referenceNumber: prepared.referenceNumber };
   let attachments: ReturnType<typeof attachmentPayload>;
@@ -482,7 +545,8 @@ export async function sendPlatformEmailBatch(inputs: PlatformEmailInput[], idemp
   // while limiting parallel sends to avoid SMTP/provider bursts for newsletters.
   if (inputs.some((input) => input.attachments?.length)) {
     const results: PlatformEmailResult[] = [];
-    const batchSize = emailProvider() === "gmail" ? 2 : 10;
+    const provider = emailProvider();
+    const batchSize = provider === "gmail" ? 2 : provider === "brevo" ? 5 : 10;
     for (let offset = 0; offset < inputs.length; offset += batchSize) {
       results.push(...await Promise.all(inputs.slice(offset, offset + batchSize).map((input) => sendPlatformEmail(input))));
     }
@@ -493,6 +557,14 @@ export async function sendPlatformEmailBatch(inputs: PlatformEmailInput[], idemp
     for (let offset = 0; offset < inputs.length; offset += 2) {
       const chunk = inputs.slice(offset, offset + 2);
       results.push(...await Promise.all(chunk.map(sendGmailEmail)));
+    }
+    return results;
+  }
+  if (emailProvider() === "brevo") {
+    const results: PlatformEmailResult[] = [];
+    for (let offset = 0; offset < inputs.length; offset += 5) {
+      const chunk = inputs.slice(offset, offset + 5);
+      results.push(...await Promise.all(chunk.map(sendBrevoEmail)));
     }
     return results;
   }

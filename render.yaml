@@ -17,3 +17,9 @@ services:
         sync: false
       - key: NEXT_PUBLIC_FOUNDLY_RETURN_ADDRESS
         sync: false
+      - key: EMAIL_PROVIDER
+        value: brevo
+      - key: BREVO_API_KEY
+        sync: false
+      - key: BREVO_FROM_EMAIL
+        sync: false
