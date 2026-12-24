@@ -186,6 +186,7 @@ export function LandingPage() {
               <a href="#how-it-works">How it works</a>
               <a href="#community-feed">Community finds</a>
               <a href="#safety">Your privacy</a>
+              <a href="https://foundly-30-slide-tech-pitch-deck.ai.studio">User Manual</a>
               <Link href="/account">Sign in / Create account</Link>
             </nav>
             <Link className="button button-primary nav-cta" href="/account">Sign in / Create account <ArrowRight size={15} /></Link>
@@ -199,6 +200,7 @@ export function LandingPage() {
                 <a onClick={() => setMobileNavOpen(false)} href="#how-it-works">How it works</a>
                 <a onClick={() => setMobileNavOpen(false)} href="#community-feed">Community finds</a>
                 <a onClick={() => setMobileNavOpen(false)} href="#safety">Your privacy</a>
+                <a onClick={() => setMobileNavOpen(false)} href="https://foundly-30-slide-tech-pitch-deck.ai.studio">User Manual</a>
                 <a onClick={() => setMobileNavOpen(false)} href="/account">Sign in / Create account <ArrowRight size={14} /></a>
               </motion.nav>
             )}
