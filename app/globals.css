@@ -646,12 +646,23 @@ button { cursor: pointer; }
 
 .foundly-loader { min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; overflow: hidden; color: #777985; background: radial-gradient(ellipse at 50% 43%, #f0edff 0, #fbfafc 42%, #f8f7fa 78%); }
 .foundly-loader-mark { position: relative; width: 72px; height: 72px; display: grid; place-items: center; border-radius: 24px; color: #fff; background: linear-gradient(145deg, #765ef3, #573ed1); box-shadow: 0 16px 36px #6449e833; }
-.foundly-loader-mark > span { display: grid; place-items: center; }
-.foundly-loader-orbit { position: absolute; inset: -7px; border: 1px solid #7258df4d; border-top-color: #7258df; border-radius: 28px; pointer-events: none; }
+.foundly-loader-mark > span { position: relative; z-index: 1; display: grid; place-items: center; animation: foundly-db-breathe 1.6s ease-in-out infinite; }
+.foundly-loader-mark > span svg { filter: drop-shadow(0 2px 5px #31236a55); }
+.foundly-loader-orbit { position: absolute; inset: -7px; border: 1px solid #7258df4d; border-top-color: #7258df; border-radius: 28px; pointer-events: none; animation: foundly-db-orbit 1.7s linear infinite; }
+.foundly-loader-signal { position: absolute; top: 9px; right: 9px; width: 8px; height: 8px; border: 1px solid #fff; border-radius: 50%; background: #a8e66a; box-shadow: 0 0 0 3px #a8e66a30; animation: foundly-db-signal 1.3s ease-in-out infinite; }
 .foundly-loader strong { color: #1a1b29; font-size: 21px; font-weight: 850; letter-spacing: -.07em; }
 .foundly-loader > span { color: #858592; font-size: 11px; }
+.foundly-loader-connection { display: inline-flex; align-items: center; gap: 6px; color: #6c6589; font-size: 9px; font-weight: 650; }
+.foundly-loader-connection svg { color: #7058df; }
 .foundly-loader-dots { display: flex; align-items: center; gap: 5px; height: 10px; margin-top: 3px; }
-.foundly-loader-dots i { width: 5px; height: 5px; border-radius: 50%; background: #745ce4; }
+.foundly-loader-dots i { width: 5px; height: 5px; border-radius: 50%; background: #745ce4; animation: foundly-loader-dot 1s ease-in-out infinite; }
+.foundly-loader-dots i:nth-child(2) { animation-delay: .14s; }
+.foundly-loader-dots i:nth-child(3) { animation-delay: .28s; }
+@keyframes foundly-db-orbit { to { transform: rotate(360deg); } }
+@keyframes foundly-db-breathe { 0%, 100% { transform: translateY(0) scale(1); opacity: .85; } 50% { transform: translateY(-2px) scale(1.06); opacity: 1; } }
+@keyframes foundly-db-signal { 0%, 100% { box-shadow: 0 0 0 2px #a8e66a20; } 50% { box-shadow: 0 0 0 6px #a8e66a36; } }
+@keyframes foundly-loader-dot { 0%, 60%, 100% { transform: translateY(0); opacity: .5; } 30% { transform: translateY(-4px); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .foundly-loader-mark > span, .foundly-loader-orbit, .foundly-loader-signal, .foundly-loader-dots i { animation: none; } }
 .local-report-edit { margin-top: 7px; }
 .local-report-edit > summary { display: inline-flex; cursor: pointer; list-style: none; }
 .local-report-edit > summary::-webkit-details-marker { display: none; }
