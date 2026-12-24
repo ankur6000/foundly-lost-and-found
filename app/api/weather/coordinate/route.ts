@@ -76,7 +76,7 @@ export async function GET(request: Request) {
     const response = await fetch(endpoint, {
       headers: { Accept: "application/json" },
       cache: "no-store",
-      signal: AbortSignal.timeout(10000),
+      signal: AbortSignal.timeout(15000),
     });
     if (!response.ok) return Response.json({ error: "The coordinate weather service is temporarily unavailable." }, { status: 502 });
 

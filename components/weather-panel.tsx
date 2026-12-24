@@ -285,19 +285,31 @@ export function WeatherPanel({ savedLatitude, savedLongitude, savedLocation }: {
 
     const loadCoordinateWeather = async () => {
       if (!weather) setWeatherState("loading");
-      try {
-        const response = await fetch(`/api/weather/coordinate?${query}`, { cache: "no-store", signal: controller.signal });
-        const result = await response.json() as CoordinateResponse;
-        if (!response.ok || !result.weather) throw new Error(result.error || "Coordinate weather is unavailable.");
-        if (!active) return;
-        setWeather(result.weather);
-        setWeatherState("ready");
-        setWeatherError("");
-      } catch (error) {
-        if (!active || (error instanceof DOMException && error.name === "AbortError")) return;
-        setWeatherState("error");
-        setWeatherError(error instanceof Error ? error.message : "Coordinate weather could not be loaded.");
+      let lastError: unknown;
+      for (let attempt = 0; attempt < 2; attempt += 1) {
+        if (!active || controller.signal.aborted) return;
+        try {
+          const response = await fetch(`/api/weather/coordinate?${query}`, { cache: "no-store", signal: controller.signal });
+          const result = await response.json() as CoordinateResponse;
+          if (!response.ok || !result.weather) {
+            const message = typeof result.error === "string" ? result.error.trim() : "";
+            throw new Error(message || "Coordinate weather is unavailable.");
+          }
+          if (!active) return;
+          setWeather(result.weather);
+          setWeatherState("ready");
+          setWeatherError("");
+          return;
+        } catch (error) {
+          if (!active || controller.signal.aborted || (error instanceof DOMException && error.name === "AbortError")) return;
+          lastError = error;
+        }
+        if (attempt === 0) await new Promise((resolve) => window.setTimeout(resolve, 800));
       }
+      if (!active) return;
+      setWeatherState("error");
+      const message = lastError instanceof Error ? lastError.message.trim() : "";
+      setWeatherError(message || "Local weather is temporarily unavailable. Try again shortly.");
     };
 
     const loadNearestPhysicalStation = async () => {
@@ -361,7 +373,7 @@ export function WeatherPanel({ savedLatitude, savedLongitude, savedLocation }: {
   const locationText = locationLabel || (coordinates ? `${coordinates.latitude.toFixed(5)}, ${coordinates.longitude.toFixed(5)}` : "Waiting for device location");
   const current = weather?.current;
   const thunderstormDetected = isThunderstormCode(current?.weather_code) || stationReportsThunderstorm(station);
-  const thunderstormSignalAvailable = Boolean(current) || stationState === "ready";
+  const thunderstormSignalAvailable = Boolean(current) || (stationState === "ready" && Boolean(station) && station.distanceKm <= 50);
   const modelGridOffset = weather ? coordinateOffsetKm(weather.requestedCoordinates, weather.gridCoordinates) : null;
   const hourlyForecast = useMemo(() => {
     const hourly = weather?.hourly;
@@ -437,7 +449,7 @@ export function WeatherPanel({ savedLatitude, savedLongitude, savedLocation }: {
     <section className={`${styles.thunderstormCard} ${!thunderstormSignalAvailable ? styles.thunderstormWaiting : thunderstormDetected ? styles.thunderstormAlert : styles.thunderstormClear}`} aria-label="Live thunderstorm monitor">
       <div className={styles.thunderstormHeading}>
         <div className={styles.thunderstormTitle}><span className={styles.thunderstormIcon}><CloudLightning size={17} /></span><div><span className={styles.sectionEyebrow}>LIVE WEATHER WATCH</span><h3>Thunderstorm activity</h3></div></div>
-        <span className={styles.thunderstormStatus}><i />{!thunderstormSignalAvailable ? weatherState === "error" && stationState === "missing" ? "Weather feed unavailable" : "Checking weather feed" : thunderstormDetected ? "Thunderstorm detected" : "No thunderstorm detected"}</span>
+        <span className={styles.thunderstormStatus}><i />{!thunderstormSignalAvailable ? weatherState === "error" ? "Weather feed unavailable" : "Checking weather feed" : thunderstormDetected ? "Thunderstorm detected" : "No thunderstorm detected"}</span>
       </div>
       <div className={styles.thunderstormChartHeading}><strong>Next 24 hours</strong><span>{hourlyForecast.length ? `${thunderstormHours.length} forecast hour${thunderstormHours.length === 1 ? "" : "s"} with thunderstorm conditions` : "Hourly forecast unavailable"}</span></div>
       <div className={styles.thunderstormChart} role="img" aria-label={hourlyForecast.length ? `ECG-style thunderstorm activity graph. ${thunderstormDetected ? "Thunderstorm detected now." : "No thunderstorm detected now."} ${thunderstormHours.length} forecast hours with thunderstorms in the next 24 hours.` : "ECG-style thunderstorm monitor; hourly forecast unavailable."}>
@@ -518,7 +530,7 @@ export function WeatherPanel({ savedLatitude, savedLongitude, savedLocation }: {
       <a href="https://open-meteo.com/en/docs" target="_blank" rel="noreferrer">Source: Open-Meteo</a>
     </footer>
     {coordinates?.source === "profile" && locationState === "fallback" && <p className={styles.notice} role="status">{weatherError || "Showing weather at the saved profile coordinates. Allow location access to use this device’s current coordinates."}</p>}
-    {weatherState === "error" && <div className={styles.error} role="alert">{weatherError || "Local weather could not be loaded."}</div>}
+    {weatherState === "error" && <div className={styles.error} role="alert"><span>{weatherError || "Local weather is temporarily unavailable. Try again shortly."}</span><button className={styles.errorRetry} type="button" onClick={() => setRefreshVersion((version) => version + 1)}>Try again</button></div>}
     <div className={styles.actions}>
       <button className={styles.locationButton} type="button" onClick={requestDeviceLocation} disabled={locationState === "locating"}><LocateFixed size={14} /> {locationState === "locating" ? "Finding location..." : locationState === "ready" ? "Update device location" : "Use current location"}</button>
       {hasSavedLocation && coordinates?.source !== "profile" && <button className={styles.savedButton} type="button" onClick={() => { setLocationLabel(savedLocation?.trim() || ""); setCoordinates({ latitude: Number(savedLatitude), longitude: Number(savedLongitude), source: "profile" }); setLocationState("fallback"); setWeatherError(""); }}>Use saved profile location</button>}
